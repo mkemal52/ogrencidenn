@@ -86,8 +86,8 @@ App Service sayfasında sol menüden **Settings → Environment variables → Ap
 | `Cors__AllowedOrigins__0` | `https://<uygulama-adin>.azurewebsites.net` |
 | `Eposta__SmtpHost` | `smtp.gmail.com` |
 | `Eposta__SmtpPort` | `587` |
-| `Eposta__SmtpKullanici` | proje Gmail adresin |
-| `Eposta__SmtpSifre` | 16 haneli Google Uygulama Şifresi |
+| `Eposta__KullaniciAdi` | proje Gmail adresin |
+| `Eposta__Sifre` | 16 haneli Google Uygulama Şifresi |
 | `Eposta__GonderenAd` | `Öğrencidenn` |
 | `Eposta__GonderenEposta` | proje Gmail adresin |
 
