@@ -267,4 +267,35 @@ public sealed class GuvenlikVeMigrasyonTestleri
         var depo = new GuvenlikDeposu(BaglantiOlustur());
         await depo.TumRefreshTokenleriIptalEtAsync(-999);
     }
+
+    [Fact]
+    public void VeritabaniTarihJsonDonusturucu_AzureUtcVeYerelSaatFarkiniDogruSerilestirmeli()
+    {
+        // Azure SQL (UTC+0): Unspecified 21:21 -> "2026-12-30T21:21:00Z"
+        var azureOpts = new System.Text.Json.JsonSerializerOptions();
+        azureOpts.Converters.Add(new VeritabaniTarihJsonDonusturucu(TimeSpan.Zero));
+        var azureVal = new DateTime(2026, 12, 30, 21, 21, 0, DateTimeKind.Unspecified);
+        string azureJson = System.Text.Json.JsonSerializer.Serialize(azureVal, azureOpts);
+        Assert.Equal("\"2026-12-30T21:21:00Z\"", azureJson);
+
+        // Yerel SQL (UTC+3): Unspecified 00:21 -> "2026-12-30T21:21:00Z"
+        var localOpts = new System.Text.Json.JsonSerializerOptions();
+        localOpts.Converters.Add(new VeritabaniTarihJsonDonusturucu(TimeSpan.FromHours(3)));
+        var localVal = new DateTime(2026, 12, 31, 0, 21, 0, DateTimeKind.Unspecified);
+        string localJson = System.Text.Json.JsonSerializer.Serialize(localVal, localOpts);
+        Assert.Equal("\"2026-12-30T21:21:00Z\"", localJson);
+
+        // Zaten UTC olan tarih olduğu gibi Z ile yazılmalı
+        var alreadyUtc = new DateTime(2026, 12, 30, 21, 21, 0, DateTimeKind.Utc);
+        string utcJson = System.Text.Json.JsonSerializer.Serialize(alreadyUtc, localOpts);
+        Assert.Equal("\"2026-12-30T21:21:00Z\"", utcJson);
+    }
+
+    [Fact]
+    public void VeritabaniTarihJsonDonusturucu_AzureSqlBaglantisiSifirFarkDonmeli()
+    {
+        var fark = VeritabaniTarihJsonDonusturucu.VeritabaniUtcFarkiniCoz(
+            "Server=tcp:example.database.windows.net,1433;Initial Catalog=TestDB;");
+        Assert.Equal(TimeSpan.Zero, fark);
+    }
 }

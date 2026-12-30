@@ -61,6 +61,11 @@ builder.Services.AddScoped<SiparisVeMesajServisi>();
 builder.Services.AddScoped<RaporVeYonetimServisi>();
 
 builder.Services.AddProblemDetails();
+TimeSpan veritabaniUtcFarki = VeritabaniTarihJsonDonusturucu.VeritabaniUtcFarkiniCoz(baglantiCumlesi);
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(new VeritabaniTarihJsonDonusturucu(veritabaniUtcFarki));
+});
 builder.Services.AddMemoryCache();
 builder.Services.AddResponseCompression(options =>
 {
